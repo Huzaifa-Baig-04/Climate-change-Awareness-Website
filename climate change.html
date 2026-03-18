@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climate Change Awareness</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Source Sans 3"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; height: 100%; }
+    body { height: 100%; margin: 0; }
+
+    .app-root { height: 100%; overflow-y: auto; overflow-x: hidden; }
+
+    /* Animated gradient bg */
+    .hero-overlay {
+      background: linear-gradient(135deg, rgba(4,47,36,0.82) 0%, rgba(6,78,59,0.65) 40%, rgba(30,64,100,0.7) 100%);
+    }
+
+    /* Counter animation */
+    @keyframes countUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .stat-animate { animation: countUp 0.8s ease-out forwards; }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Card hover */
+    .problem-card { transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94), box-shadow 0.4s ease; }
+    .problem-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+
+    .impact-card { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+    .impact-card:hover { transform: scale(1.03); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+
+    .solution-card { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+    .solution-card:hover { transform: translateY(-6px) scale(1.02); }
+
+    /* Navbar transition */
+    .nav-scrolled { background: rgba(2,26,20,0.95) !important; backdrop-filter: blur(12px); box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+
+    /* Pulsing dot for stats */
+    @keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+    .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+    /* Floating particles */
+    @keyframes float-up { 0% { transform: translateY(100%) rotate(0deg); opacity: 0; } 10% { opacity: 0.6; } 90% { opacity: 0.6; } 100% { transform: translateY(-100%) rotate(360deg); opacity: 0; } }
+    .leaf-particle { position: absolute; pointer-events: none; animation: float-up linear infinite; }
+
+    /* Bar chart animation */
+    .chart-bar { transition: height 1.2s cubic-bezier(0.25,0.46,0.45,0.94); }
+
+    /* Mobile menu */
+    .mobile-menu { transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94); }
+    .mobile-menu.open { transform: translateX(0); }
+
+    /* Gradient text */
+    .gradient-text { background: linear-gradient(135deg, #6ee7b7, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    /* Section divider wave */
+    .wave-divider { position: relative; }
+    .wave-divider::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 60px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60'%3E%3Cpath fill='%23f0fdf4' d='M0,30 C360,60 720,0 1080,30 C1260,45 1380,35 1440,30 L1440,60 L0,60 Z'/%3E%3C/svg%3E") no-repeat center; background-size: cover; }
+
+    /* Stagger children */
+    .stagger-children > *:nth-child(1) { transition-delay: 0.1s; }
+    .stagger-children > *:nth-child(2) { transition-delay: 0.2s; }
+    .stagger-children > *:nth-child(3) { transition-delay: 0.3s; }
+    .stagger-children > *:nth-child(4) { transition-delay: 0.4s; }
+    .stagger-children > *:nth-child(5) { transition-delay: 0.5s; }
+
+    /* ===== MOBILE ENHANCEMENTS ===== */
+    @media (max-width: 768px) {
+      /* Reduce animations on mobile for better performance */
+      @media (prefers-reduced-motion: no-preference) {
+        .stat-animate { animation: countUp 0.6s ease-out forwards; }
+        .reveal { transition: opacity 0.5s ease, transform 0.5s ease; }
+        .chart-bar { transition: height 0.8s cubic-bezier(0.25,0.46,0.45,0.94); }
+      }
+
+      /* Mobile menu improvements */
+      .mobile-menu {
+        width: 100% !important;
+        max-width: 85vw;
+        right: 0;
+        box-shadow: -2px 0 20px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Mobile menu backdrop toggle */
+      .mobile-menu::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        z-index: 40;
+      }
+
+      .mobile-menu.open::before {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      /* Better touch targets on mobile */
+      .mobile-link {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        font-size: 1rem;
+      }
+
+      /* Hamburger button larger */
+      #menuBtn {
+        min-height: 44px;
+        min-width: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #closeMenuBtn {
+        min-height: 44px;
+        min-width: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Reduce particle animations on mobile */
+      .leaf-particle { animation: float-up linear infinite; animation-duration: 12s !important; }
+
+      /* Adjust card transforms on mobile */
+      .problem-card:hover { transform: translateY(-4px); }
+      .impact-card:hover { transform: scale(1.01); }
+      .solution-card:hover { transform: translateY(-3px) scale(1.01); }
+
+      /* Mobile nav hide scroll reveal animation complexity */
+      .reveal { transform: translateY(20px); }
+      .reveal.visible { transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      /* Extra small screens */
+      .mobile-menu {
+        width: 90vw !important;
+      }
+
+      #mobileMenu .mt-16 {
+        margin-top: 3.5rem;
+      }
+
+      .mobile-link { font-size: 0.95rem; padding: 0.75rem; }
+    }
+
+    /* Smooth scrolling and touch optimizations */
+    @supports (scroll-behavior: smooth) {
+      html { scroll-behavior: smooth; }
+    }
+
+    /* Reduce motion for accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-green-50 font-body text-gray-800">
+  <div class="app-root" id="appRoot"><!-- NAVBAR -->
+   <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-500" style="background: transparent;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16 md:h-20"><a href="#home" class="flex items-center gap-2">
+       <svg width="36" height="36" viewbox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="16" fill="#065f46" opacity="0.9" /> <path d="M18 8 C14 12, 10 16, 12 22 C14 26, 18 28, 18 28 C18 28, 22 26, 24 22 C26 16, 22 12, 18 8Z" fill="#6ee7b7" /> <path d="M18 14 L18 24 M15 18 L18 15 M21 20 L18 17" stroke="#065f46" stroke-width="1.5" stroke-linecap="round" />
+       </svg><span class="text-white font-display font-bold text-lg tracking-wide">EcoAware</span> </a> <!-- Desktop nav -->
+      <div class="hidden md:flex items-center gap-1"><a href="#home" class="nav-link px-4 py-2 text-sm font-medium text-green-100 hover:text-white rounded-lg hover:bg-white/10 transition-all">Home</a> <a href="#problems" class="nav-link px-4 py-2 text-sm font-medium text-green-100 hover:text-white rounded-lg hover:bg-white/10 transition-all">Climate Change Problem</a> <a href="#impacts" class="nav-link px-4 py-2 text-sm font-medium text-green-100 hover:text-white rounded-lg hover:bg-white/10 transition-all">Impacts</a> <a href="#solutions" class="nav-link px-4 py-2 text-sm font-medium text-green-100 hover:text-white rounded-lg hover:bg-white/10 transition-all">Solutions</a> <a href="#statistics" class="nav-link px-4 py-2 text-sm font-medium text-green-100 hover:text-white rounded-lg hover:bg-white/10 transition-all">Statistics</a> <a href="#survey" class="nav-link px-4 py-2 text-sm font-medium text-green-100 hover:text-white rounded-lg hover:bg-white/10 transition-all">Survey</a> <a href="#contact" class="nav-link px-4 py-2 text-sm font-medium text-green-100 hover:text-white rounded-lg hover:bg-white/10 transition-all">Contact</a>
+      </div><!-- Hamburger --> <button id="menuBtn" class="md:hidden text-white p-2" aria-label="Open menu"> <i data-lucide="menu" class="w-6 h-6"></i> </button>
+     </div>
+    </div><!-- Mobile menu -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-72 h-full bg-gray-900/98 backdrop-blur-xl z-50 p-6"><button id="closeMenuBtn" class="absolute top-4 right-4 text-white p-2" aria-label="Close menu"> <i data-lucide="x" class="w-6 h-6"></i> </button>
+     <div class="mt-16 flex flex-col gap-2"><a href="#home" class="mobile-link block px-4 py-3 text-green-100 hover:text-white hover:bg-white/10 rounded-lg transition-all font-medium">Home</a> <a href="#problems" class="mobile-link block px-4 py-3 text-green-100 hover:text-white hover:bg-white/10 rounded-lg transition-all font-medium">Climate Change Problem</a> <a href="#impacts" class="mobile-link block px-4 py-3 text-green-100 hover:text-white hover:bg-white/10 rounded-lg transition-all font-medium">Impacts</a> <a href="#solutions" class="mobile-link block px-4 py-3 text-green-100 hover:text-white hover:bg-white/10 rounded-lg transition-all font-medium">Solutions</a> <a href="#statistics" class="mobile-link block px-4 py-3 text-green-100 hover:text-white hover:bg-white/10 rounded-lg transition-all font-medium">Statistics</a> <a href="#survey" class="mobile-link block px-4 py-3 text-green-100 hover:text-white hover:bg-white/10 rounded-lg transition-all font-medium">Survey</a> <a href="#contact" class="mobile-link block px-4 py-3 text-green-100 hover:text-white hover:bg-white/10 rounded-lg transition-all font-medium">Contact</a>
+     </div>
+    </div>
+   </nav><!-- HERO SECTION -->
+   <section id="home" class="relative w-full" style="min-height: 600px; height: 100%;"><!-- Video background -->
+    <div class="absolute inset-0 overflow-hidden"><img src="https://images.pexels.com/photos/1287145/pexels-photo-1287145.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920" alt="Lush green forest landscape" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed to load:', this.src); this.style.background='linear-gradient(135deg,#064e3b,#1e3a5f)'; this.alt='Image unavailable';">
+    </div>
+    <div class="hero-overlay absolute inset-0"></div><!-- Floating leaf particles -->
+    <div id="particles" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center text-center px-4 sm:px-6" style="min-height: 600px; height: 100%;">
+     <div class="reveal" style="animation: countUp 1s ease-out 0.2s forwards; opacity: 0;"><span class="inline-block px-4 py-1.5 bg-emerald-500/20 border border-emerald-400/30 rounded-full text-emerald-200 text-sm font-medium mb-6 backdrop-blur-sm"> 🌍 Together For Our Planet </span>
+     </div>
+     <h1 id="heroTitle" class="font-display font-800 text-4xl sm:text-5xl md:text-7xl lg:text-8xl text-white leading-tight mb-6" style="animation: countUp 1s ease-out 0.4s forwards; opacity: 0;">Climate Change<br><span class="gradient-text">Awareness</span></h1>
+     <p id="heroSubtitle" class="max-w-2xl text-green-100/90 text-lg sm:text-xl md:text-2xl font-light leading-relaxed mb-10" style="animation: countUp 1s ease-out 0.6s forwards; opacity: 0;">Our planet is warming at an unprecedented rate. Understanding the science, impacts, and solutions is the first step toward meaningful change.</p>
+     <div style="animation: countUp 1s ease-out 0.8s forwards; opacity: 0;"><a href="#problems" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold px-8 py-4 rounded-full text-lg transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/30 hover:-translate-y-1"> Learn More <i data-lucide="arrow-down" class="w-5 h-5"></i> </a>
+     </div><!-- Scroll indicator -->
+     <div class="absolute bottom-8 left-1/2 -translate-x-1/2" style="animation: countUp 1s ease-out 1.2s forwards; opacity: 0;">
+      <div class="w-6 h-10 border-2 border-white/40 rounded-full flex justify-center pt-2">
+       <div class="w-1.5 h-3 bg-white/70 rounded-full" style="animation: pulse-dot 2s ease-in-out infinite;"></div>
+      </div>
+     </div>
+    </div>
+   </section><!-- PROBLEMS SECTION -->
+   <section id="problems" class="w-full bg-green-50 py-20 md:py-28 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal"><span class="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-semibold mb-4">The Crisis</span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-gray-900 mb-4">The Climate Change Problem</h2>
+      <p class="max-w-2xl mx-auto text-gray-600 text-lg">Human activities are driving unprecedented changes to Earth's climate system. These are the primary contributors.</p>
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children"><!-- Card 1: Greenhouse gases -->
+      <div class="problem-card reveal bg-white rounded-2xl overflow-hidden shadow-md">
+       <div class="h-48 overflow-hidden relative"><img src="https://images.pexels.com/photos/459728/pexels-photo-459728.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Industrial smokestacks emitting greenhouse gases" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#fca5a5,#f87171)'; this.alt='Image unavailable';">
+        <div class="absolute top-3 left-3 bg-red-500/90 text-white p-2 rounded-xl backdrop-blur-sm"><i data-lucide="cloud" class="w-5 h-5"></i>
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Greenhouse Gas Emissions</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">CO₂ and methane trap heat in our atmosphere, creating a warming blanket around Earth that drives global temperature increases.</p>
+       </div>
+      </div><!-- Card 2: Deforestation -->
+      <div class="problem-card reveal bg-white rounded-2xl overflow-hidden shadow-md">
+       <div class="h-48 overflow-hidden relative"><img src="https://images.pexels.com/photos/1268076/pexels-photo-1268076.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Deforestation and cleared forest land" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#fde68a,#f59e0b)'; this.alt='Image unavailable';">
+        <div class="absolute top-3 left-3 bg-amber-600/90 text-white p-2 rounded-xl backdrop-blur-sm"><i data-lucide="tree-pine" class="w-5 h-5"></i>
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Deforestation</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Forests absorb CO₂ and produce oxygen. Clearing 10 million hectares yearly removes vital carbon sinks and destroys ecosystems.</p>
+       </div>
+      </div><!-- Card 3: Industrial Pollution -->
+      <div class="problem-card reveal bg-white rounded-2xl overflow-hidden shadow-md">
+       <div class="h-48 overflow-hidden relative"><img src="https://images.pexels.com/photos/929385/pexels-photo-929385.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Industrial factory pollution and smoke" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#d1d5db,#6b7280)'; this.alt='Image unavailable';">
+        <div class="absolute top-3 left-3 bg-gray-700/90 text-white p-2 rounded-xl backdrop-blur-sm"><i data-lucide="factory" class="w-5 h-5"></i>
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Industrial Pollution</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Manufacturing and industrial processes release massive quantities of pollutants, contributing over 21% of global greenhouse gas emissions.</p>
+       </div>
+      </div><!-- Card 4: Fossil Fuels -->
+      <div class="problem-card reveal bg-white rounded-2xl overflow-hidden shadow-md">
+       <div class="h-48 overflow-hidden relative"><img src="https://images.pexels.com/photos/247763/pexels-photo-247763.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Fossil fuel burning and oil refinery" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#1e293b,#475569)'; this.alt='Image unavailable';">
+        <div class="absolute top-3 left-3 bg-slate-800/90 text-white p-2 rounded-xl backdrop-blur-sm"><i data-lucide="flame" class="w-5 h-5"></i>
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Fossil Fuel Burning</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Coal, oil, and natural gas account for over 75% of global greenhouse gas emissions and nearly 90% of all CO₂ emissions worldwide.</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- IMPACTS SECTION -->
+   <section id="impacts" class="w-full bg-white py-20 md:py-28 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal"><span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold mb-4">The Effects</span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-gray-900 mb-4">Climate Change Impacts</h2>
+      <p class="max-w-2xl mx-auto text-gray-600 text-lg">The consequences of a warming planet are far-reaching and increasingly severe across all continents and ecosystems.</p>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 stagger-children"><!-- Impact 1 -->
+      <div class="impact-card reveal bg-gradient-to-br from-red-50 to-orange-50 border border-red-100 rounded-2xl p-6 relative overflow-hidden">
+       <div class="absolute top-0 right-0 w-32 h-32 bg-red-100/50 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+       <div class="relative">
+        <div class="w-14 h-14 bg-red-500/10 rounded-2xl flex items-center justify-center mb-5"><i data-lucide="thermometer" class="w-7 h-7 text-red-600"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 mb-3">Rising Global Temperatures</h3>
+        <p class="text-gray-600 leading-relaxed">Earth's average temperature has risen 1.1°C since pre-industrial times, with 2023 being the hottest year on record. Scientists warn of catastrophic effects beyond 1.5°C.</p>
+        <div class="mt-4 flex items-center gap-2 text-red-600 font-semibold text-sm"><span class="pulse-dot w-2 h-2 bg-red-500 rounded-full inline-block"></span> +1.1°C since 1880
+        </div>
+       </div>
+      </div><!-- Impact 2 -->
+      <div class="impact-card reveal bg-gradient-to-br from-cyan-50 to-blue-50 border border-cyan-100 rounded-2xl p-6 relative overflow-hidden">
+       <div class="absolute top-0 right-0 w-32 h-32 bg-cyan-100/50 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+       <div class="relative">
+        <div class="w-14 h-14 bg-cyan-500/10 rounded-2xl flex items-center justify-center mb-5"><i data-lucide="snowflake" class="w-7 h-7 text-cyan-600"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 mb-3">Melting Glaciers</h3>
+        <p class="text-gray-600 leading-relaxed">Arctic sea ice is declining by 13% per decade. Glaciers worldwide are retreating at alarming rates, threatening water supplies for billions of people.</p>
+        <div class="mt-4 flex items-center gap-2 text-cyan-600 font-semibold text-sm"><span class="pulse-dot w-2 h-2 bg-cyan-500 rounded-full inline-block"></span> -13% ice per decade
+        </div>
+       </div>
+      </div><!-- Impact 3 -->
+      <div class="impact-card reveal bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-100 rounded-2xl p-6 relative overflow-hidden">
+       <div class="absolute top-0 right-0 w-32 h-32 bg-amber-100/50 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+       <div class="relative">
+        <div class="w-14 h-14 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-5"><i data-lucide="cloud-lightning" class="w-7 h-7 text-amber-600"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 mb-3">Extreme Weather Events</h3>
+        <p class="text-gray-600 leading-relaxed">Climate change intensifies hurricanes, droughts, floods, and wildfires. Weather-related disasters have increased 5x over the past 50 years.</p>
+        <div class="mt-4 flex items-center gap-2 text-amber-600 font-semibold text-sm"><span class="pulse-dot w-2 h-2 bg-amber-500 rounded-full inline-block"></span> 5x more disasters
+        </div>
+       </div>
+      </div><!-- Impact 4 -->
+      <div class="impact-card reveal bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 relative overflow-hidden">
+       <div class="absolute top-0 right-0 w-32 h-32 bg-blue-100/50 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+       <div class="relative">
+        <div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-5"><i data-lucide="waves" class="w-7 h-7 text-blue-600"></i>
+        </div>
+        <h3 class="font-display font-bold text-xl text-gray-900 mb-3">Sea Level Rise</h3>
+        <p class="text-gray-600 leading-relaxed">Sea levels have risen 21–24 cm since 1880, threatening coastal communities worldwide. By 2100, levels could rise another meter displacing millions.</p>
+        <div class="mt-4 flex items-center gap-2 text-blue-600 font-semibold text-sm"><span class="pulse-dot w-2 h-2 bg-blue-500 rounded-full inline-block"></span> +24cm since 1880
+        </div>
+       </div>
+      </div><!-- Impact 5 -->
+      <div class="impact-card reveal bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-100 rounded-2xl p-6 md:col-span-2 lg:col-span-2 relative overflow-hidden">
+       <div class="absolute top-0 right-0 w-40 h-40 bg-emerald-100/50 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+       <div class="relative flex flex-col md:flex-row gap-6 items-start">
+        <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center flex-shrink-0"><i data-lucide="bug" class="w-7 h-7 text-emerald-600"></i>
+        </div>
+        <div>
+         <h3 class="font-display font-bold text-xl text-gray-900 mb-3">Biodiversity Loss</h3>
+         <p class="text-gray-600 leading-relaxed">Climate change is accelerating the sixth mass extinction. One million species face extinction, with ecosystems collapsing as habitats shift faster than wildlife can adapt. Coral reefs, rainforests, and polar regions are among the most vulnerable.</p>
+         <div class="mt-4 flex items-center gap-2 text-emerald-600 font-semibold text-sm"><span class="pulse-dot w-2 h-2 bg-emerald-500 rounded-full inline-block"></span> 1M+ species at risk
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- SOLUTIONS SECTION -->
+   <section id="solutions" class="w-full py-20 md:py-28 px-4 sm:px-6" style="background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 50%, #d1fae5 100%);">
+    <div class="max-w-7xl mx-auto">
+     <div class="text-center mb-16 reveal"><span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold mb-4">The Path Forward</span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-gray-900 mb-4">Solutions for a Greener Future</h2>
+      <p class="max-w-2xl mx-auto text-gray-600 text-lg">Every action matters. Here are proven strategies to combat climate change and create a sustainable world.</p>
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children"><!-- Solution 1 -->
+      <div class="solution-card reveal bg-white rounded-2xl overflow-hidden shadow-md border border-emerald-100">
+       <div class="h-44 overflow-hidden relative"><img src="https://images.pexels.com/photos/356036/pexels-photo-356036.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Solar panels generating renewable energy" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#fef3c7,#fbbf24)'; this.alt='Image unavailable';">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-emerald-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5"></i> Energy
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Renewable Energy</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Transitioning to solar, wind, and hydroelectric power can reduce energy-related emissions by up to 90%. Clean energy is now cheaper than fossil fuels in most regions.</p>
+       </div>
+      </div><!-- Solution 2 -->
+      <div class="solution-card reveal bg-white rounded-2xl overflow-hidden shadow-md border border-emerald-100">
+       <div class="h-44 overflow-hidden relative"><img src="https://images.pexels.com/photos/1072824/pexels-photo-1072824.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Planting trees and reforestation" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#d1fae5,#6ee7b7)'; this.alt='Image unavailable';">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-emerald-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i data-lucide="tree-pine" class="w-3.5 h-3.5"></i> Nature
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Planting Trees</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Reforestation is one of the most effective natural solutions. A single tree absorbs ~22kg of CO₂ per year. Global tree-planting initiatives aim to restore 1 billion hectares.</p>
+       </div>
+      </div><!-- Solution 3 -->
+      <div class="solution-card reveal bg-white rounded-2xl overflow-hidden shadow-md border border-emerald-100">
+       <div class="h-44 overflow-hidden relative"><img src="https://images.pexels.com/photos/802221/pexels-photo-802221.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Reducing plastic use and ocean pollution" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#bae6fd,#38bdf8)'; this.alt='Image unavailable';">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-emerald-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i data-lucide="droplets" class="w-3.5 h-3.5"></i> Reduce
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Reduce Plastic Use</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Plastic production generates 1.8 billion tonnes of CO₂ annually. Choosing reusable products and reducing single-use plastics significantly cuts emissions.</p>
+       </div>
+      </div><!-- Solution 4 -->
+      <div class="solution-card reveal bg-white rounded-2xl overflow-hidden shadow-md border border-emerald-100">
+       <div class="h-44 overflow-hidden relative"><img src="https://images.pexels.com/photos/2547565/pexels-photo-2547565.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Recycling materials and waste management" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#c7d2fe,#818cf8)'; this.alt='Image unavailable';">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+        <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-emerald-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i data-lucide="recycle" class="w-3.5 h-3.5"></i> Recycle
+        </div>
+       </div>
+       <div class="p-5">
+        <h3 class="font-display font-bold text-lg text-gray-900 mb-2">Recycling</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">Recycling aluminium saves 95% of the energy needed for new production. Proper waste management and circular economy practices dramatically reduce emissions.</p>
+       </div>
+      </div><!-- Solution 5 -->
+      <div class="solution-card reveal bg-white rounded-2xl overflow-hidden shadow-md border border-emerald-100 sm:col-span-2 lg:col-span-2">
+       <div class="flex flex-col md:flex-row">
+        <div class="h-44 md:h-auto md:w-1/2 overflow-hidden relative"><img src="https://images.pexels.com/photos/3849167/pexels-photo-3849167.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=600" alt="Electric vehicles and sustainable transportation" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed:', this.src); this.style.background='linear-gradient(135deg,#dbeafe,#3b82f6)'; this.alt='Image unavailable';">
+         <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent md:bg-gradient-to-r"></div>
+         <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-emerald-700 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i data-lucide="bike" class="w-3.5 h-3.5"></i> Transport
+         </div>
+        </div>
+        <div class="p-6 md:w-1/2 flex flex-col justify-center">
+         <h3 class="font-display font-bold text-xl text-gray-900 mb-3">Sustainable Transportation</h3>
+         <p class="text-gray-600 leading-relaxed">Transportation accounts for 16% of global emissions. Electric vehicles, public transit, cycling, and walking offer cleaner alternatives. Cities redesigning around sustainable mobility see up to 40% emission reductions.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- STATISTICS SECTION -->
+   <section id="statistics" class="w-full py-20 md:py-28 px-4 sm:px-6 bg-gray-900 text-white relative overflow-hidden"><!-- Background pattern -->
+    <div class="absolute inset-0 opacity-5">
+     <div style="background-image: radial-gradient(circle at 1px 1px, white 1px, transparent 0); background-size: 40px 40px; width: 100%; height: 100%;"></div>
+    </div>
+    <div class="max-w-7xl mx-auto relative z-10">
+     <div class="text-center mb-16 reveal"><span class="inline-block px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-full text-sm font-semibold mb-4">By The Numbers</span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-white mb-4">Climate Statistics</h2>
+      <p class="max-w-2xl mx-auto text-gray-400 text-lg">The data tells a clear story. These numbers illustrate the urgency of climate action.</p>
+     </div><!-- Stat counters -->
+     <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+      <div class="reveal bg-white/5 border border-white/10 rounded-2xl p-6 text-center backdrop-blur-sm">
+       <div class="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-emerald-400 mb-2" data-counter="1.1" data-suffix="°C">
+        0°C
+       </div>
+       <p class="text-gray-400 text-sm">Global Temperature Rise</p>
+      </div>
+      <div class="reveal bg-white/5 border border-white/10 rounded-2xl p-6 text-center backdrop-blur-sm">
+       <div class="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-red-400 mb-2" data-counter="36.8" data-suffix="Bt">
+        0Bt
+       </div>
+       <p class="text-gray-400 text-sm">CO₂ Emissions (Billion Tonnes/yr)</p>
+      </div>
+      <div class="reveal bg-white/5 border border-white/10 rounded-2xl p-6 text-center backdrop-blur-sm">
+       <div class="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-amber-400 mb-2" data-counter="10" data-suffix="M ha">
+        0M ha
+       </div>
+       <p class="text-gray-400 text-sm">Forest Lost Per Year</p>
+      </div>
+      <div class="reveal bg-white/5 border border-white/10 rounded-2xl p-6 text-center backdrop-blur-sm">
+       <div class="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-blue-400 mb-2" data-counter="3.3" data-suffix="mm/yr">
+        0mm/yr
+       </div>
+       <p class="text-gray-400 text-sm">Sea Level Rise Rate</p>
+      </div>
+     </div><!-- Charts -->
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"><!-- Temperature chart -->
+      <div class="reveal bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm">
+       <h3 class="font-display font-bold text-xl mb-6 text-white">Global Temperature Anomaly (°C)</h3>
+       <div class="flex items-end gap-2 h-48" id="tempChart"><!-- Bars injected by JS -->
+       </div>
+       <div class="flex justify-between mt-3 text-xs text-gray-500"><span>1980</span><span>1990</span><span>2000</span><span>2010</span><span>2020</span><span>2024</span>
+       </div>
+      </div><!-- Emissions chart -->
+      <div class="reveal bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm">
+       <h3 class="font-display font-bold text-xl mb-6 text-white">CO₂ Emissions by Sector</h3>
+       <div class="space-y-4" id="emissionsChart"><!-- Bars injected by JS -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- SURVEY SECTION -->
+   <section id="survey" class="w-full py-20 md:py-28 px-4 sm:px-6 bg-green-50 relative overflow-hidden">
+    <div class="max-w-5xl mx-auto">
+     <div class="text-center mb-12 reveal"><span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-full text-sm font-semibold mb-4">📝 Your Feedback Matters</span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-gray-900 mb-4">Help Us Understand Your Perspective</h2>
+      <p class="max-w-2xl mx-auto text-gray-600 text-lg">Share your thoughts and insights about climate change. Your responses help us create better awareness content and understand what matters most to you.</p>
+     </div>
+     <div class="reveal bg-white rounded-2xl shadow-lg overflow-hidden">
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScuiVRtMnedKOjiH4DpoTT1apTlmKRSiZPxUeLTLX-pkqDgew/viewform?embedded=true" width="100%" height="1200" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
+     </div>
+    </div>
+   </section><!-- CALL TO ACTION -->
+   <section id="cta" class="w-full py-20 md:py-28 px-4 sm:px-6 relative overflow-hidden" style="background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #047857 100%);">
+    <div class="absolute inset-0 opacity-10">
+     <svg width="100%" height="100%">
+      <pattern id="ctaPattern" width="60" height="60" patternunits="userSpaceOnUse">
+       <circle cx="30" cy="30" r="1.5" fill="white" />
+      </pattern><rect width="100%" height="100%" fill="url(#ctaPattern)" />
+     </svg>
+    </div>
+    <div class="max-w-4xl mx-auto text-center relative z-10 reveal">
+     <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-5 py-2 mb-8 backdrop-blur-sm"><i data-lucide="heart" class="w-4 h-4 text-emerald-300"></i> <span class="text-emerald-200 text-sm font-medium">Make a Difference</span>
+     </div>
+     <h2 id="ctaTitle" class="font-display font-bold text-3xl sm:text-4xl md:text-6xl text-white mb-6 leading-tight">Take Action Today</h2>
+     <p id="ctaText" class="text-emerald-100/90 text-lg sm:text-xl md:text-2xl font-light max-w-2xl mx-auto mb-10 leading-relaxed">Every action counts. Protect the environment, reduce your carbon footprint, and spread awareness to build a sustainable future for generations to come.</p>
+     <div class="flex flex-col sm:flex-row items-center justify-center gap-4"><a href="#solutions" class="inline-flex items-center gap-2 bg-white text-emerald-800 font-bold px-8 py-4 rounded-full text-lg hover:bg-emerald-50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-white/20"> <i data-lucide="leaf" class="w-5 h-5"></i> Start With Solutions </a> <a href="#problems" class="inline-flex items-center gap-2 border-2 border-white/40 text-white font-semibold px-8 py-4 rounded-full text-lg hover:bg-white/10 transition-all duration-300 hover:-translate-y-1"> <i data-lucide="book-open" class="w-5 h-5"></i> Learn the Facts </a>
+     </div><!-- Quick action cards -->
+     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-16">
+      <div class="bg-white/10 border border-white/15 backdrop-blur-sm rounded-xl p-5 text-left hover:bg-white/15 transition-all">
+       <div class="w-10 h-10 bg-emerald-400/20 rounded-lg flex items-center justify-center mb-3"><i data-lucide="globe" class="w-5 h-5 text-emerald-300"></i>
+       </div>
+       <h4 class="text-white font-bold mb-1">Protect the Environment</h4>
+       <p class="text-emerald-200/70 text-sm">Support conservation efforts and preserve natural habitats.</p>
+      </div>
+      <div class="bg-white/10 border border-white/15 backdrop-blur-sm rounded-xl p-5 text-left hover:bg-white/15 transition-all">
+       <div class="w-10 h-10 bg-emerald-400/20 rounded-lg flex items-center justify-center mb-3"><i data-lucide="footprints" class="w-5 h-5 text-emerald-300"></i>
+       </div>
+       <h4 class="text-white font-bold mb-1">Reduce Carbon Footprint</h4>
+       <p class="text-emerald-200/70 text-sm">Make conscious daily choices that lower your environmental impact.</p>
+      </div>
+      <div class="bg-white/10 border border-white/15 backdrop-blur-sm rounded-xl p-5 text-left hover:bg-white/15 transition-all">
+       <div class="w-10 h-10 bg-emerald-400/20 rounded-lg flex items-center justify-center mb-3"><i data-lucide="megaphone" class="w-5 h-5 text-emerald-300"></i>
+       </div>
+       <h4 class="text-white font-bold mb-1">Spread Awareness</h4>
+       <p class="text-emerald-200/70 text-sm">Share knowledge and inspire others to join the climate movement.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- CONTACT / FOOTER -->
+   <footer id="contact" class="w-full bg-gray-950 text-white py-16 px-4 sm:px-6">
+
+  <div class="max-w-4xl mx-auto text-center">
+
+    <p class="text-gray-300 text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
+      Raising awareness about climate change and empowering individuals to take meaningful action for a sustainable future.
+    </p>
+
+    <p class="text-emerald-400 text-lg font-semibold mb-6">
+      Created by Huzaifa Baig
+    </p>
+
+    <a href="https://www.linkedin.com/in/huzaifa-baig-509803388"
+       target="_blank"
+       class="inline-flex items-center gap-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/30">
+
+      <i data-lucide="linkedin" class="w-5 h-5"></i>
+      Connect on LinkedIn
+
+    </a>
+
+    <div class="border-t border-gray-800 mt-12 pt-6">
+      <p class="text-gray-500 text-sm">
+        Climate Change Awareness Website • Environmental Awareness Project
+      </p>
+    </div>
+
+  </div>
+
+</footer>
+  </div>
+  <script>
+    // ===== DEFAULT CONFIG =====
+    const defaultConfig = {
+      hero_title: 'Climate Change Awareness',
+      hero_subtitle: 'Our planet is warming at an unprecedented rate. Understanding the science, impacts, and solutions is the first step toward meaningful change.',
+      cta_title: 'Take Action Today',
+      cta_text: 'Every action counts. Protect the environment, reduce your carbon footprint, and spread awareness to build a sustainable future for generations to come.',
+      footer_author: 'Huzaifa Baig',
+      background_color: '#f0fdf4',
+      surface_color: '#ffffff',
+      text_color: '#1f2937',
+      primary_action_color: '#059669',
+      secondary_action_color: '#065f46'
+    };
+
+    // ===== ELEMENT SDK INIT =====
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+
+      // Text updates
+      const heroTitleEl = document.getElementById('heroTitle');
+      if (heroTitleEl) {
+        const parts = (c.hero_title || defaultConfig.hero_title).split(' ');
+        if (parts.length > 1) {
+          heroTitleEl.innerHTML = parts.slice(0, -1).join(' ') + '<br><span class="gradient-text">' + parts[parts.length - 1] + '</span>';
+        } else {
+          heroTitleEl.textContent = c.hero_title || defaultConfig.hero_title;
+        }
+      }
+
+      const heroSubEl = document.getElementById('heroSubtitle');
+      if (heroSubEl) heroSubEl.textContent = c.hero_subtitle || defaultConfig.hero_subtitle;
+
+      const ctaTitleEl = document.getElementById('ctaTitle');
+      if (ctaTitleEl) ctaTitleEl.textContent = c.cta_title || defaultConfig.cta_title;
+
+      const ctaTextEl = document.getElementById('ctaText');
+      if (ctaTextEl) ctaTextEl.textContent = c.cta_text || defaultConfig.cta_text;
+
+      const footerEl = document.getElementById('footerAuthor');
+      if (footerEl) footerEl.textContent = c.footer_author || defaultConfig.footer_author;
+
+      // Color updates
+      document.querySelectorAll('#problems, .bg-green-50').forEach(el => {
+        if (el.id === 'problems') el.style.backgroundColor = c.background_color || defaultConfig.background_color;
+      });
+
+      // Font updates
+      if (c.font_family) {
+        const fontStack = c.font_family + ', "Playfair Display", Georgia, serif';
+        const bodyStack = c.font_family + ', "Source Sans 3", system-ui, sans-serif';
+        document.querySelectorAll('.font-display').forEach(el => el.style.fontFamily = fontStack);
+        document.body.style.fontFamily = bodyStack;
+      }
+
+      if (c.font_size) {
+        const base = c.font_size;
+        document.querySelectorAll('p').forEach(el => {
+          if (!el.closest('.stat-counter')) el.style.fontSize = base + 'px';
+        });
+      }
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => { applyConfig(config); },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+            { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family || 'Playfair Display',
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || 16,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['hero_title', config.hero_title || defaultConfig.hero_title],
+          ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+          ['cta_title', config.cta_title || defaultConfig.cta_title],
+          ['cta_text', config.cta_text || defaultConfig.cta_text],
+          ['footer_author', config.footer_author || defaultConfig.footer_author]
+        ])
+      });
+    }
+
+    // ===== MOBILE MENU =====
+    const menuBtn = document.getElementById('menuBtn');
+    const closeMenuBtn = document.getElementById('closeMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    // Open menu
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileMenu.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+
+    // Close menu
+    const closeMenu = () => {
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = 'auto';
+    };
+
+    closeMenuBtn.addEventListener('click', closeMenu);
+
+    // Close menu on link click
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    // Close menu on backdrop click (mobile-menu::before)
+    mobileMenu.addEventListener('click', (e) => {
+      if (e.target === mobileMenu) closeMenu();
+    });
+
+    // Close menu on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+        closeMenu();
+      }
+    });
+
+    // ===== STICKY NAVBAR =====
+    const appRoot = document.getElementById('appRoot');
+    const navbar = document.getElementById('navbar');
+
+    appRoot.addEventListener('scroll', () => {
+      if (appRoot.scrollTop > 80) {
+        navbar.classList.add('nav-scrolled');
+      } else {
+        navbar.classList.remove('nav-scrolled');
+      }
+    });
+
+    // ===== SCROLL REVEAL =====
+    const revealElements = document.querySelectorAll('.reveal');
+    const observerOptions = { root: appRoot, threshold: 0.12 };
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // ===== COUNTER ANIMATION =====
+    const counterElements = document.querySelectorAll('[data-counter]');
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseFloat(el.dataset.counter);
+          const suffix = el.dataset.suffix || '';
+          const duration = 2000;
+          const start = performance.now();
+
+          function animate(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = (target * eased).toFixed(1);
+            el.textContent = current + suffix;
+            if (progress < 1) requestAnimationFrame(animate);
+          }
+          requestAnimationFrame(animate);
+          counterObserver.unobserve(el);
+        }
+      });
+    }, { root: appRoot, threshold: 0.5 });
+
+    counterElements.forEach(el => counterObserver.observe(el));
+
+    // ===== TEMPERATURE CHART =====
+    const tempData = [
+      { year: '1980', value: 0.26 },
+      { year: '1985', value: 0.12 },
+      { year: '1990', value: 0.45 },
+      { year: '1995', value: 0.46 },
+      { year: '2000', value: 0.39 },
+      { year: '2005', value: 0.67 },
+      { year: '2010', value: 0.72 },
+      { year: '2015', value: 0.90 },
+      { year: '2020', value: 1.02 },
+      { year: '2024', value: 1.10 }
+    ];
+
+    const tempChart = document.getElementById('tempChart');
+    const maxTemp = 1.2;
+    tempData.forEach((d, i) => {
+      const barWrap = document.createElement('div');
+      barWrap.className = 'flex-1 flex flex-col items-center justify-end h-full';
+      const pct = (d.value / maxTemp) * 100;
+      const hue = Math.max(0, 180 - (d.value / maxTemp) * 180);
+      barWrap.innerHTML = `
+        <span class="text-xs text-gray-400 mb-1">${d.value}</span>
+        <div class="chart-bar w-full rounded-t-md" style="height:0%;background:hsl(${hue},70%,55%);transition-delay:${i * 0.1}s;" data-height="${pct}%"></div>
+      `;
+      tempChart.appendChild(barWrap);
+    });
+
+    const chartObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.chart-bar').forEach(bar => {
+            bar.style.height = bar.dataset.height;
+          });
+          chartObserver.unobserve(entry.target);
+        }
+      });
+    }, { root: appRoot, threshold: 0.3 });
+
+    chartObserver.observe(tempChart);
+
+// ===== EMISSIONS CHART =====
+const emissionsData = [
+  { label: 'Energy & Heat', value: 73, color: '#ef4444' },
+  { label: 'Transportation', value: 16, color: '#f59e0b' },
+  { label: 'Industry', value: 21, color: '#6366f1' },
+  { label: 'Agriculture', value: 10, color: '#10b981' },
+  { label: 'Buildings', value: 6, color: '#06b6d4' }
+];
+
+const emissionsChart = document.getElementById('emissionsChart');
+
+emissionsData.forEach((d, i) => {
+  const row = document.createElement('div');
+
+  row.innerHTML = `
+    <div class="flex justify-between items-center mb-1">
+      <span class="text-sm text-gray-300">${d.label}</span>
+      <span class="text-sm font-bold" style="color:${d.color}">${d.value}%</span>
+    </div>
+
+    <div class="w-full bg-white/10 rounded-full h-3 overflow-hidden">
+      <div class="h-full rounded-full chart-bar"
+           style="width:${d.value}%; background:${d.color}; transition: width 1.2s ease ${i * 0.15}s;">
+      </div>
+    </div>
+  `;
+
+  emissionsChart.appendChild(row);
+});
+    // ===== FLOATING PARTICLES =====
+    const particlesContainer = document.getElementById('particles');
+    const leafSVGs = [
+      `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1C5 4 2 7 4 11C5 13 8 15 8 15C8 15 11 13 12 11C14 7 11 4 8 1Z" fill="rgba(110,231,183,0.4)"/></svg>`,
+      `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="3" fill="rgba(110,231,183,0.3)"/></svg>`
+    ];
+
+    // Reduce particle count on mobile for better performance
+    const particleCount = window.innerWidth <= 768 ? 6 : 12;
+
+    for (let i = 0; i < particleCount; i++) {
+      const p = document.createElement('div');
+      p.className = 'leaf-particle';
+      p.innerHTML = leafSVGs[i % 2];
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (10 + Math.random() * 14) + 's';
+      p.style.animationDelay = Math.random() * 8 + 's';
+      particlesContainer.appendChild(p);
+    }
+
+    // ===== INIT LUCIDE =====
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9de02845528be565',t:'MTc3Mzc5NDEyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
